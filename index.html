@@ -1,0 +1,167 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GWM MOOD | Streetwear</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#101010;color:white;font-family:Arial,sans-serif}
+header{padding:20px 6%;display:flex;align-items:center;justify-content:space-between;background:#111;position:sticky;top:0;z-index:5;border-bottom:1px solid #333}
+.logo{font-size:27px;font-weight:900;letter-spacing:-2px}
+.logo span{color:#d6ff00}
+nav{display:flex;gap:20px}
+nav a{color:white;text-decoration:none;font-size:13px;font-weight:bold}
+.cart{background:#d6ff00;color:#111;padding:12px 17px;border:0;border-radius:5px;font-weight:bold;cursor:pointer}
+.hero{min-height:460px;padding:80px 8%;display:flex;align-items:center;background:linear-gradient(90deg,#101010 10%,#101010bb 60%,#10101022),url('https://images.unsplash.com/photo-1523398002811-999ca8dec234?w=1500') center/cover}
+.hero-content{max-width:550px}
+.tag{color:#d6ff00;font-size:12px;letter-spacing:3px;font-weight:bold}
+h1{font-size:clamp(55px,9vw,95px);line-height:.92;margin:20px 0;font-weight:900}
+h1 span{color:#d6ff00}
+.hero p{color:#ddd;line-height:1.6;margin-bottom:25px}
+.link-button{display:inline-block;background:#d6ff00;color:#111;padding:15px 23px;text-decoration:none;font-weight:bold;border-radius:4px}
+.categories{display:flex;justify-content:center;gap:12px;padding:30px 12px;flex-wrap:wrap}
+.category{background:#1d1d1d;border:1px solid #444;color:white;padding:12px 22px;border-radius:30px;cursor:pointer}
+.category.active,.category:hover{background:#d6ff00;color:#111}
+section.products-section{padding:35px 7% 70px}
+.section-title{font-size:30px;font-weight:900;margin-bottom:8px}
+.subtitle{color:#999;margin-bottom:30px}
+.products{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.product{background:#1c1c1c;border-radius:7px;overflow:hidden}
+.product img{width:100%;height:280px;object-fit:cover;display:block}
+.info{padding:17px}
+.info small{color:#d6ff00;font-weight:bold}
+.info h3{margin:10px 0}
+.price{font-size:20px;font-weight:bold;margin:12px 0}
+.add{width:100%;padding:13px;background:#d6ff00;border:0;font-weight:bold;border-radius:4px;cursor:pointer}
+.cart-section{background:#1b1b1b;padding:45px 7%}
+.cart-section h2{margin-bottom:20px}
+.cart-item{display:flex;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:1px solid #444}
+.cart-item button{background:#ff4265;color:white;border:0;padding:7px;border-radius:4px;cursor:pointer}
+.total{font-size:24px;font-weight:bold;margin:25px 0}
+.checkout{background:#d6ff00;padding:15px 25px;border:0;font-weight:bold;border-radius:4px;cursor:pointer}
+footer{text-align:center;padding:35px 15px;color:#999;font-size:13px;line-height:2}
+footer strong{color:#d6ff00}
+@media(max-width:750px){
+header{padding:16px 4%}nav{display:none}
+.hero{min-height:390px;padding:55px 7%}
+.products{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.product img{height:190px}
+.info{padding:12px}.info h3{font-size:14px}
+section.products-section{padding-left:4%;padding-right:4%}
+}
+</style>
+</head>
+<body>
+
+<header>
+<div class="logo">GWM <span>MOOD.</span></div>
+<nav>
+<a href="#">INÍCIO</a>
+<a href="#produtos">PRODUTOS</a>
+<a href="#carrinho">CARRINHO</a>
+</nav>
+<button class="cart" onclick="document.getElementById('carrinho').scrollIntoView()">SACOLA (<span id="count">0</span>)</button>
+</header>
+
+<div class="hero">
+<div class="hero-content">
+<div class="tag">NEW GENERATION / NEW MOOD</div>
+<h1>YOUR<br><span>MOOD.</span><br>YOUR STYLE.</h1>
+<p>Não siga tendências. Crie sua identidade. Descubra a nova coleção GWM MOOD.</p>
+<a href="#produtos" class="link-button">EXPLORAR COLEÇÃO →</a>
+</div>
+</div>
+
+<div class="categories">
+<button class="category active" onclick="filter('todos',this)">TODOS</button>
+<button class="category" onclick="filter('roupas',this)">ROUPAS</button>
+<button class="category" onclick="filter('tenis',this)">TÊNIS</button>
+<button class="category" onclick="filter('acessorios',this)">ACESSÓRIOS</button>
+</div>
+
+<section class="products-section" id="produtos">
+<h2 class="section-title">LATEST DROPS.</h2>
+<p class="subtitle">Escolha suas peças favoritas.</p>
+<div class="products" id="products"></div>
+</section>
+
+<section class="cart-section" id="carrinho">
+<h2>MINHA SACOLA 🛒</h2>
+<div id="cart-items">Sua sacola está vazia.</div>
+<div class="total">TOTAL: R$ <span id="total">0,00</span></div>
+<button class="checkout" onclick="checkout()">FINALIZAR PEDIDO →</button>
+</section>
+
+<footer><strong>GWM MOOD.</strong><br>STREETWEAR • UNISEX • URBAN CULTURE<br>© 2026 GWM MOOD.</footer>
+
+<script>
+const products=[
+{id:1,name:"Oversized Black",category:"roupas",price:89.90,image:"https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=600"},
+{id:2,name:"Urban Hoodie",category:"roupas",price:159.90,image:"https://images.unsplash.com/photo-1556821840-3a63f95609a7?w=600"},
+{id:3,name:"Street Sneakers",category:"tenis",price:249.90,image:"https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600"},
+{id:4,name:"Essential Tee",category:"roupas",price:69.90,image:"https://images.unsplash.com/photo-1503341504253-dff4815485f1?w=600"},
+{id:5,name:"Urban Cap",category:"acessorios",price:49.90,image:"https://images.unsplash.com/photo-1588850561407-ed78c282e89b?w=600"},
+{id:6,name:"Classic Sneakers",category:"tenis",price:219.90,image:"https://images.unsplash.com/photo-1549298916-b41d501d3772?w=600"}
+];
+
+let cart=[];
+
+function money(value){return value.toFixed(2).replace(".",",")}
+
+function renderProducts(category="todos"){
+const filtered=category==="todos"?products:products.filter(p=>p.category===category);
+document.getElementById("products").innerHTML=filtered.map(p=>`
+<div class="product">
+<img src="${p.image}" alt="${p.name}">
+<div class="info">
+<small>GWM MOOD COLLECTION</small>
+<h3>${p.name}</h3>
+<div class="price">R$ ${money(p.price)}</div>
+<button class="add" onclick="add(${p.id})">ADICIONAR À SACOLA +</button>
+</div>
+</div>`).join("");
+}
+
+function filter(category,button){
+document.querySelectorAll(".category").forEach(b=>b.classList.remove("active"));
+button.classList.add("active");
+renderProducts(category);
+}
+
+function add(id){
+const product=products.find(p=>p.id===id);
+const existing=cart.find(p=>p.id===id);
+if(existing)existing.quantity++;
+else cart.push({...product,quantity:1});
+renderCart();
+}
+
+function removeItem(id){
+cart=cart.filter(p=>p.id!==id);
+renderCart();
+}
+
+function renderCart(){
+const count=cart.reduce((sum,p)=>sum+p.quantity,0);
+const total=cart.reduce((sum,p)=>sum+p.price*p.quantity,0);
+document.getElementById("count").textContent=count;
+document.getElementById("total").textContent=money(total);
+document.getElementById("cart-items").innerHTML=cart.length===0?"Sua sacola está vazia.":cart.map(p=>`
+<div class="cart-item">
+<div><strong>${p.name}</strong><br>${p.quantity}x R$ ${money(p.price)}</div>
+<button onclick="removeItem(${p.id})">REMOVER</button>
+</div>`).join("");
+}
+
+function checkout(){
+if(cart.length===0){alert("Adicione algum produto à sua sacola!");return;}
+alert("Seu carrinho está pronto! Na próxima etapa vamos configurar o checkout seguro com Pix e cartões.");
+}
+
+renderProducts();
+renderCart();
+</script>
+</body>
+</html>
