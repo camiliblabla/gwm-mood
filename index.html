@@ -52,6 +52,15 @@ header{padding:16px 4%}nav{display:none}
 section.products-section{padding-left:4%;padding-right:4%}
 }
 </style>
+  .size-select {
+  width: 100%;
+  padding: 11px;
+  margin: 10px 0;
+  background: #292929;
+  color: white;
+  border: 1px solid #555;
+  border-radius: 4px;
+}
 </head>
 <body>
 
@@ -110,50 +119,96 @@ let cart=[];
 
 function money(value){return value.toFixed(2).replace(".",",")}
 
-function renderProducts(category="todos"){
-const filtered=category==="todos"?products:products.filter(p=>p.category===category);
-document.getElementById("products").innerHTML=filtered.map(p=>`
-<div class="product">
-<img src="${p.image}" alt="${p.name}">
-<div class="info">
-<small>GWM MOOD COLLECTION</small>
-<h3>${p.name}</h3>
-<div class="price">R$ ${money(p.price)}</div>
-<button class="add" onclick="add(${p.id})">ADICIONAR À SACOLA +</button>
-</div>
-</div>`).join("");
+
+function renderProducts(category="todos") {
+  const filtered = category === "todos"
+    ? products
+    : products.filter(p => p.category === category);
+
+  document.getElementById("products").innerHTML =
+    filtered.map(p => {
+      const sizes = p.category === "tenis"
+        ? ["36","37","38","39","40","41","42","43","44"]
+        : p.category === "roupas"
+        ? ["P","M","G","GG"]
+        : ["Único"];
+
+      return `
+        <div class="product">
+          <img src="${p.image}" alt="${p.name}">
+          <div class="info">
+            <small>GWM MOOD COLLECTION</small>
+            <h3>${p.name}</h3>
+            <div class="price">R$ ${money(p.price)}</div>
+            <select class="size-select" id="size-${p.id}">
+              <option value="">Escolha o tamanho</option>
+              ${sizes.map(s => `<option value="${s}">${s}</option>`).join("")}
+            </select>
+            <button class="add" onclick="add(${p.id})">
+              ADICIONAR À SACOLA +
+            </button>
+          </div>
+        </div>`;
+    }).join("");
 }
 
-function filter(category,button){
-document.querySelectorAll(".category").forEach(b=>b.classList.remove("active"));
-button.classList.add("active");
-renderProducts(category);
+function filter(category, button) {
+  document.querySelectorAll(".category")
+    .forEach(b => b.classList.remove("active"));
+  button.classList.add("active");
+  renderProducts(category);
 }
 
-function add(id){
-const product=products.find(p=>p.id===id);
-const existing=cart.find(p=>p.id===id);
-if(existing)existing.quantity++;
-else cart.push({...product,quantity:1});
-renderCart();
+function add(id) {
+  const product = products.find(p => p.id === id);
+  const size = document.getElementById("size-" + id).value;
+
+  if (!size) {
+    alert("Escolha um tamanho antes de adicionar!");
+    return;
+  }
+
+  const existing = cart.find(p => p.id === id && p.size === size);
+
+  if (existing) {
+    existing.quantity++;
+  } else {
+    cart.push({...product, size, quantity: 1});
+  }
+
+  renderCart();
 }
 
-function removeItem(id){
-cart=cart.filter(p=>p.id!==id);
-renderCart();
+function removeItem(id, size) {
+  cart = cart.filter(p => !(p.id === id && p.size === size));
+  renderCart();
 }
 
-function renderCart(){
-const count=cart.reduce((sum,p)=>sum+p.quantity,0);
-const total=cart.reduce((sum,p)=>sum+p.price*p.quantity,0);
-document.getElementById("count").textContent=count;
-document.getElementById("total").textContent=money(total);
-document.getElementById("cart-items").innerHTML=cart.length===0?"Sua sacola está vazia.":cart.map(p=>`
-<div class="cart-item">
-<div><strong>${p.name}</strong><br>${p.quantity}x R$ ${money(p.price)}</div>
-<button onclick="removeItem(${p.id})">REMOVER</button>
-</div>`).join("");
+function renderCart() {
+  const count = cart.reduce((sum,p) => sum + p.quantity, 0);
+  const total = cart.reduce((sum,p) => sum + p.price * p.quantity, 0);
+
+  document.getElementById("count").textContent = count;
+  document.getElementById("total").textContent = money(total);
+
+  document.getElementById("cart-items").innerHTML =
+    cart.length === 0
+    ? "Sua sacola está vazia."
+    : cart.map(p => `
+      <div class="cart-item">
+        <div>
+          <strong>${p.name}</strong><br>
+          Tamanho: ${p.size}<br>
+          Quantidade: ${p.quantity}<br>
+          R$ ${money(p.price * p.quantity)}
+        </div>
+        <button onclick="removeItem(${p.id}, '${p.size}')">
+          REMOVER
+        </button>
+      </div>
+    `).join("");
 }
+
 
 function checkout(){
 if(cart.length===0){alert("Adicione algum produto à sua sacola!");return;}
